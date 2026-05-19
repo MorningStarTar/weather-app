@@ -12,9 +12,14 @@
   <body>
     <div class="page">
       <section class="card">
+        <div id="loading-overlay" class="loading-overlay">
+          <div class="loader"></div>
+          <span>Memuat data cuaca...</span>
+        </div>
+
         <h1 class="heading">Weather Checker</h1>
 
-        <form method="post">
+        <form id="search-form" method="post">
           <div class="input-group">
             <input
               type="text"
@@ -58,22 +63,72 @@
                 <span>{{ weather.description }}</span>
               </div>
             </div>
+            <form method="post" action="/favorite/toggle" class="favorite-form">
+              <input type="hidden" name="city" value="{{ weather.city }}" />
+              {% if weather.city in favorite_cities %}
+                <button type="submit" class="secondary-button">Hapus Favorit</button>
+              {% else %}
+                <button type="submit" class="primary-button">Tambahkan Favorit</button>
+              {% endif %}
+            </form>
           </div>
         {% endif %}
-        
-        {% if history and history|length > 0 %}
-          <div style="margin-top:20px;">
-            <h3 style="margin:0 0 8px 0; color:#9fb4c8;">Riwayat Pencarian Terakhir</h3>
-            <ul style="list-style:none; padding:0; margin:0; display:grid; gap:8px;">
-              {% for item in history %}
-                <li style="background: rgba(10, 18, 30, 0.6); padding:8px 12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
-                  <span style="color:#e6f0f6;">{{ item.city }}</span>
-                  <small style="color:#8b99ae;">{{ item.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+
+        {% if favorites and favorites|length > 0 %}
+          <div class="favorites-section">
+            <div class="section-header">
+              <h3>Daftar Favorit</h3>
+            </div>
+            <ul class="favorites-list">
+              {% for fav in favorites %}
+                <li class="favorite-item">
+                  <span>{{ fav.city }}</span>
+                  <form method="post" action="/favorite/toggle">
+                    <input type="hidden" name="city" value="{{ fav.city }}" />
+                    <button type="submit" class="ghost-button">Hapus</button>
+                  </form>
                 </li>
               {% endfor %}
             </ul>
           </div>
         {% endif %}
+
+        {% if history and history|length > 0 %}
+          <div class="history-section">
+            <div class="section-header">
+              <h3>Riwayat Pencarian Terakhir</h3>
+              <form method="post" action="/history/delete_all">
+                <button type="submit" class="secondary-button">Hapus Semua</button>
+              </form>
+            </div>
+            <ul class="history-list">
+              {% for item in history %}
+                <li class="history-item">
+                  <div>
+                    <strong>{{ item.city }}</strong>
+                    <div class="history-meta">{{ item.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                  </div>
+                  <div class="history-actions">
+                    <form method="post" action="/favorite/toggle">
+                      <input type="hidden" name="city" value="{{ item.city }}" />
+                      {% if item.city in favorite_cities %}
+                        <button type="submit" class="ghost-button">Unfavorite</button>
+                      {% else %}
+                        <button type="submit" class="ghost-button">Favoritkan</button>
+                      {% endif %}
+                    </form>
+                    <form method="post" action="/history/delete/{{ item.id }}">
+                      <button type="submit" class="ghost-button">Hapus</button>
+                    </form>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </section>
+      <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    </div>
       </section>
     </div>
   </body>
