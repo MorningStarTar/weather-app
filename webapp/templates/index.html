@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weather App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <div class="page">
+      <section class="card">
+        <h1 class="heading">Weather Checker</h1>
+
+        <form method="post">
+          <div class="input-group">
+            <input
+              type="text"
+              name="city"
+              placeholder="Contoh: Jakarta"
+              value="{{ city }}"
+              required
+            />
+            <button type="submit">Cari</button>
+          </div>
+        </form>
+
+        {% if error %}
+          <div class="message">{{ error }}</div>
+        {% endif %}
+
+        {% if weather %}
+          <div class="weather-card">
+            <div class="weather-top">
+              <img
+                src="https://openweathermap.org/img/wn/{{ weather.icon }}@4x.png"
+                alt="{{ weather.description }}"
+                loading="lazy"
+              />
+              <div class="weather-info">
+                <h2>{{ weather.city }}{% if weather.country %}, {{ weather.country }}{% endif %}</h2>
+                <p>{{ weather.description }}</p>
+              </div>
+            </div>
+            <div class="weather-details">
+              <div class="weather-detail">
+                <strong>Suhu</strong>
+                <span>{{ weather.temperature }}°C</span>
+              </div>
+              <div class="weather-detail">
+                <strong>Kelembapan</strong>
+                <span>{{ weather.humidity }}%</span>
+              </div>
+              <div class="weather-detail">
+                <strong>Status</strong>
+                <span>{{ weather.description }}</span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+        
+        {% if history and history|length > 0 %}
+          <div style="margin-top:20px;">
+            <h3 style="margin:0 0 8px 0; color:#9fb4c8;">Riwayat Pencarian Terakhir</h3>
+            <ul style="list-style:none; padding:0; margin:0; display:grid; gap:8px;">
+              {% for item in history %}
+                <li style="background: rgba(10, 18, 30, 0.6); padding:8px 12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+                  <span style="color:#e6f0f6;">{{ item.city }}</span>
+                  <small style="color:#8b99ae;">{{ item.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </body>
+</html>
