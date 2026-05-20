@@ -1,5 +1,6 @@
 import os
-from dotenv import load_dotenv;
+from datetime import datetime
+from dotenv import load_dotenv
 import requests
 
 load_dotenv()
@@ -61,11 +62,35 @@ def fetch_weather(city_name: str) -> dict:
 def parse_weather_data(data: dict) -> dict:
     try:
         weather_description = data["weather"][0]["description"].capitalize()
+        weather_main = data["weather"][0].get("main", "")
         weather_icon = data["weather"][0]["icon"]
         temperature = data["main"]["temp"]
+        feels_like = data["main"].get("feels_like", temperature)
+        pressure = data["main"].get("pressure", 0)
         humidity = data["main"]["humidity"]
+        wind = data.get("wind", {})
+        wind_speed = wind.get("speed", 0)
+        wind_deg = wind.get("deg")
+        visibility = data.get("visibility", 0)
+        clouds = data.get("clouds", {}).get("all", 0)
         city = data.get("name", "Unknown")
         country = data.get("sys", {}).get("country", "")
+        sunrise_ts = data.get("sys", {}).get("sunrise")
+        sunset_ts = data.get("sys", {}).get("sunset")
+        timezone_offset = data.get("timezone", 0)
+        coord = data.get("coord", {})
+
+        sunrise = (
+            datetime.utcfromtimestamp(sunrise_ts + timezone_offset).strftime("%H:%M")
+            if sunrise_ts is not None
+            else "N/A"
+        )
+        sunset = (
+            datetime.utcfromtimestamp(sunset_ts + timezone_offset).strftime("%H:%M")
+            if sunset_ts is not None
+            else "N/A"
+        )
+        wind_direction = _wind_direction(wind_deg) if wind_deg is not None else "-"
     except (KeyError, IndexError, TypeError) as exc:
         raise WeatherAPIError("Format data cuaca tidak sesuai.") from exc
 
@@ -73,7 +98,33 @@ def parse_weather_data(data: dict) -> dict:
         "city": city,
         "country": country,
         "temperature": temperature,
-        "description": weather_description,
+        "feels_like": feels_like,
+        "pressure": pressure,
         "humidity": humidity,
+        "visibility": visibility,
+        "cloudiness": clouds,
+        "sunrise": sunrise,
+        "sunset": sunset,
+        "wind_speed": wind_speed,
+        "wind_direction": wind_direction,
+        "weather_main": weather_main,
+        "description": weather_description,
         "icon": weather_icon,
+        "latitude": coord.get("lat"),
+        "longitude": coord.get("lon"),
     }
+
+
+def _wind_direction(degrees: float) -> str:
+    directions = [
+        "Utara",
+        "Timur Laut",
+        "Timur",
+        "Tenggara",
+        "Selatan",
+        "Barat Daya",
+        "Barat",
+        "Barat Laut",
+    ]
+    index = int((degrees + 22.5) // 45) % 8
+    return directions[index]

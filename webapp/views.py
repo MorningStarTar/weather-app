@@ -27,6 +27,11 @@ def index():
     history = []
     favorites = []
     favorite_cities = []
+    page = request.args.get("page", 1, type=int)
+    per_page = 5
+    page = page if page > 0 else 1
+    history_total_pages = 1
+
     if request.method == "POST":
         city = request.form.get("city", "").strip()
         try:
@@ -38,11 +43,19 @@ def index():
             error = get_error_message(e)
         except Exception:
             db.session.rollback()
-            error = "Gagal menyimpan riwayat. Coba lagi." 
+            error = "Gagal menyimpan riwayat. Coba lagi."
 
     try:
+        total_history = SearchHistory.query.count()
+        history_total_pages = max(1, (total_history + per_page - 1) // per_page)
+        if page > history_total_pages:
+            page = history_total_pages
+
         history = (
-            SearchHistory.query.order_by(SearchHistory.timestamp.desc()).limit(10).all()
+            SearchHistory.query.order_by(SearchHistory.timestamp.desc())
+            .offset((page - 1) * per_page)
+            .limit(per_page)
+            .all()
         )
         favorites = FavoriteCity.query.order_by(FavoriteCity.created_at.desc()).all()
         favorite_cities = [favorite.city for favorite in favorites]
@@ -59,6 +72,8 @@ def index():
         history=history,
         favorites=favorites,
         favorite_cities=favorite_cities,
+        page=page,
+        history_total_pages=history_total_pages,
     )
 
 

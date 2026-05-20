@@ -55,22 +55,96 @@
                 <span>{{ weather.temperature }}°C</span>
               </div>
               <div class="weather-detail">
+                <strong>Feels Like</strong>
+                <span>{{ weather.feels_like }}°C</span>
+              </div>
+              <div class="weather-detail">
                 <strong>Kelembapan</strong>
                 <span>{{ weather.humidity }}%</span>
               </div>
               <div class="weather-detail">
-                <strong>Status</strong>
-                <span>{{ weather.description }}</span>
+                <strong>Tekanan</strong>
+                <span>{{ weather.pressure }} hPa</span>
+              </div>
+              <div class="weather-detail">
+                <strong>Kecepatan Angin</strong>
+                <span>{{ weather.wind_speed }} m/s</span>
+              </div>
+              <div class="weather-detail">
+                <strong>Arah Angin</strong>
+                <span>{{ weather.wind_direction }}</span>
               </div>
             </div>
-            <form method="post" action="/favorite/toggle" class="favorite-form">
-              <input type="hidden" name="city" value="{{ weather.city }}" />
-              {% if weather.city in favorite_cities %}
-                <button type="submit" class="secondary-button">Hapus Favorit</button>
-              {% else %}
-                <button type="submit" class="primary-button">Tambahkan Favorit</button>
-              {% endif %}
-            </form>
+            <div class="weather-actions">
+              <form method="post" action="{{ url_for('main.toggle_favorite') }}" class="favorite-form">
+                <input type="hidden" name="city" value="{{ weather.city }}" />
+                {% if weather.city in favorite_cities %}
+                  <button type="submit" class="secondary-button">Hapus Favorit</button>
+                {% else %}
+                  <button type="submit" class="primary-button">Tambahkan Favorit</button>
+                {% endif %}
+              </form>
+              <button type="button" id="detail-button" class="secondary-button">Lihat Detail</button>
+            </div>
+          </div>
+
+          <div id="detail-overlay" class="detail-overlay hidden">
+            <div class="detail-card" id="detail-card">
+              <button type="button" class="close-button" id="detail-close">×</button>
+              <div class="detail-header">
+                <img
+                  src="https://openweathermap.org/img/wn/{{ weather.icon }}@4x.png"
+                  alt="{{ weather.description }}"
+                />
+                <div>
+                  <h3>{{ weather.city }}{% if weather.country %}, {{ weather.country }}{% endif %}</h3>
+                  <p>{{ weather.weather_main }} • {{ weather.description }}</p>
+                  <p class="detail-subtitle">Koordinat: {{ weather.latitude }}, {{ weather.longitude }}</p>
+                </div>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <strong>Suhu</strong>
+                  <span>{{ weather.temperature }}°C</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Feels Like</strong>
+                  <span>{{ weather.feels_like }}°C</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Kelembapan</strong>
+                  <span>{{ weather.humidity }}%</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Tekanan</strong>
+                  <span>{{ weather.pressure }} hPa</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Visibilitas</strong>
+                  <span>{{ weather.visibility }} m</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Awan</strong>
+                  <span>{{ weather.cloudiness }}%</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Angin</strong>
+                  <span>{{ weather.wind_speed }} m/s</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Arah Angin</strong>
+                  <span>{{ weather.wind_direction }}</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Matahari Terbit</strong>
+                  <span>{{ weather.sunrise }}</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Matahari Terbenam</strong>
+                  <span>{{ weather.sunset }}</span>
+                </div>
+              </div>
+            </div>
           </div>
         {% endif %}
 
@@ -109,7 +183,7 @@
                     <div class="history-meta">{{ item.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
                   </div>
                   <div class="history-actions">
-                    <form method="post" action="/favorite/toggle">
+                    <form method="post" action="{{ url_for('main.toggle_favorite') }}">
                       <input type="hidden" name="city" value="{{ item.city }}" />
                       {% if item.city in favorite_cities %}
                         <button type="submit" class="ghost-button">Unfavorite</button>
@@ -124,12 +198,18 @@
                 </li>
               {% endfor %}
             </ul>
+
+            {% if history_total_pages > 1 %}
+              <div class="pagination">
+                {% for num in range(1, history_total_pages + 1) %}
+                  <a href="{{ url_for('main.index', page=num) }}" class="pagination-link{% if num == page %} active{% endif %}">{{ num }}</a>
+                {% endfor %}
+              </div>
+            {% endif %}
           </div>
         {% endif %}
       </section>
       <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-    </div>
-      </section>
     </div>
   </body>
 </html>
